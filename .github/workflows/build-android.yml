@@ -37,6 +37,11 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+      - name: Verify standalone JavaScript bundle is packaged
+        run: |
+          unzip -l android/app/build/outputs/apk/release/app-release.apk > apk-contents.txt
+          grep -q 'assets/index.android.bundle' apk-contents.txt
+          grep -q 'AndroidManifest.xml' apk-contents.txt
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
