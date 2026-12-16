@@ -37,7 +37,14 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Momentum-Android-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
       - name: Install and launch APK in Android emulator
+        timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -58,9 +65,3 @@ jobs:
               exit 1
             fi
             adb shell dumpsys activity activities | grep -q 'com.thrivvskale.momentum'
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Momentum-Android-Release-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
-          retention-days: 30
