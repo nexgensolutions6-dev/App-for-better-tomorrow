@@ -17,6 +17,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Apply compatible dependency security fixes
+        run: npm audit fix
       - name: Check production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=high
       - name: Validate Expo project
