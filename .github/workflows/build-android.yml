@@ -14,11 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Apply compatible dependency security fixes
-        run: npm audit fix
       - name: Check production dependency vulnerabilities
         run: npm audit --omit=dev --audit-level=high
       - name: Validate Expo project
