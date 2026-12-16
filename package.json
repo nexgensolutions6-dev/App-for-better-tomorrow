@@ -18,6 +18,8 @@
   },
   "devDependencies": {},
   "overrides": {
-    "postcss": "^8.5.23"
+    "postcss": "^8.5.23",
+    "image-size": "^2.0.3",
+    "tar": "^8.0.2"
   }
 }
