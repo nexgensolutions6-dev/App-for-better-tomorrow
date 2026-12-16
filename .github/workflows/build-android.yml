@@ -7,27 +7,20 @@ on:
       - 'app.json'
       - 'package.json'
       - '.github/workflows/build-android.yml'
-      - 'assets/logo.png.b64'
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore supplied ThrivvSkale logo
-        run: |
-          mkdir -p assets
-          base64 -d assets/logo.png.b64 > assets/logo.png
-          test -s assets/logo.png
-          file assets/logo.png
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Install dependencies
         run: npm install
+      - name: Validate Expo project
+        run: npx expo-doctor
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Export and validate Android JavaScript bundle
-        run: npx expo export --platform android --output-dir dist
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -38,6 +31,22 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+      - name: Install and launch APK in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            adb install android/app/build/outputs/apk/release/app-release.apk
+            adb shell monkey -p com.thrivvskale.momentum 1
+            sleep 30
+            adb logcat -d > emulator-log.txt
+            if grep -E -i 'FATAL EXCEPTION|Unable to load script|ReactNativeJS.*(Error|TypeError)' emulator-log.txt; then
+              echo "App startup smoke test failed."
+              exit 1
+            fi
+            adb shell dumpsys activity activities | grep -q 'com.thrivvskale.momentum'
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
