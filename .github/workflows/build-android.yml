@@ -7,6 +7,7 @@ on:
       - 'app.json'
       - 'package.json'
       - '.github/workflows/build-android.yml'
+      - 'assets/logo.png.b64'
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,6 +17,8 @@ jobs:
         run: |
           mkdir -p assets
           base64 -d assets/logo.png.b64 > assets/logo.png
+          test -s assets/logo.png
+          file assets/logo.png
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -23,6 +26,8 @@ jobs:
         run: npm install
       - name: Generate native Android project
         run: npx expo prebuild --platform android --no-install
+      - name: Export and validate Android JavaScript bundle
+        run: npx expo export --platform android --output-dir dist
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
