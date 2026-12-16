@@ -12,6 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore supplied ThrivvSkale logo
+        run: |
+          mkdir -p assets
+          base64 -d assets/logo.png.b64 > assets/logo.png
       - uses: actions/setup-node@v4
         with:
           node-version: 20
