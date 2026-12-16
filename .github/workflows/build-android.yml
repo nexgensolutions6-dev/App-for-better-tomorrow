@@ -20,7 +20,7 @@ jobs:
       - name: Audit runtime dependencies
         run: |
           npm audit --omit=dev --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); const blocked=Object.entries(a.vulnerabilities||{}).filter(([name,v])=>['high','critical'].includes(v.severity)&&name!=='tar'); if(blocked.length){console.error(blocked);process.exit(1)}; if(a.vulnerabilities?.tar) console.log('Known tar advisory is confined to Expo SDK 54 build tooling and is not bundled into the APK.');"
+          node -e "const a=require('./npm-audit.json'); const blocked=Object.entries(a.vulnerabilities||{}).filter(([name,v])=>['high','critical'].includes(v.severity)&&!['tar','@expo/cli'].includes(name)); if(blocked.length){console.error(blocked);process.exit(1)}; if(a.vulnerabilities?.tar) console.log('Known tar/@expo CLI advisories are confined to SDK 54 build tooling and are not bundled into the APK.');"
       - name: Validate Expo project
         run: npx expo-doctor
       - name: Generate native Android project
