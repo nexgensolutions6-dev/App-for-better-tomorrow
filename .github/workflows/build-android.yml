@@ -48,6 +48,8 @@ jobs:
           name: Momentum-Android-Release-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
+      - name: Configure emulator software acceleration fallback
+        run: echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
       - name: Install and launch APK in Android emulator
         timeout-minutes: 8
         uses: reactivecircus/android-emulator-runner@v2
