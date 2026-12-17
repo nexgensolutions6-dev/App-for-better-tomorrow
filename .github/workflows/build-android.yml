@@ -9,7 +9,8 @@ on:
       - '.github/workflows/build-android.yml'
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-15-intel
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,17 +49,15 @@ jobs:
           name: Momentum-Android-Release-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           retention-days: 30
-      - name: Configure emulator software acceleration fallback
-        run: echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
       - name: Install and launch APK in Android emulator
-        timeout-minutes: 8
+        timeout-minutes: 15
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 300
+          emulator-boot-timeout: 600
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none
           disable-animations: true
           script: |
